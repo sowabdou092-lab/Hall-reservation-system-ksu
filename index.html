@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز المساحات - Workspace Booking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body data-page="index">
+    <header class="header">
+        <div class="header-content">
+            <div style="display:flex; justify-content:center; align-items:center; gap:1rem; margin-bottom:1rem;">
+                <img src="ksu-logo.png" alt="Logo" style="height: 150px; width: auto; object-fit:contain;">
+            </div>
+            <div class="user-info" id="userInfo">
+                <button type="button" class="lang-btn" id="langToggle">
+                    <i class="fas fa-globe"></i>
+                    <span id="langLabel">EN</span>
+                </button>
+                <button class="admin-panel-btn" id="adminPanelBtn" style="display: none;">
+                    <i class="fas fa-crown"></i> <span data-i18n="adminPanel">لوحة المسؤول</span>
+                </button>
+                <span id="currentUser">زائر</span>
+                <i class="fas fa-user-circle"></i>
+                <a href="login.html" class="login-link" id="loginLink">
+                    <i class="fas fa-sign-in-alt"></i> <span data-i18n="login">تسجيل الدخول</span>
+                </a>
+                <button class="logout-btn" id="logoutBtn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">خروج</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" data-i18n-ph="searchPlaceholder">
+            </div>
+
+            <div class="filters">
+                <h3><i class="fas fa-filter"></i> <span data-i18n="filters">الفلترة</span></h3>
+
+                <div class="filter-group">
+                    <label data-i18n="spaceType">نوع المساحة</label>
+                    <select id="typeFilter">
+                        <option value="all" data-i18n="all">الكل</option>
+                        <option value="office" data-i18n="offices">مكاتب</option>
+                        <option value="meeting" data-i18n="meetingRooms">غرف اجتماعات</option>
+                        <option value="lab" data-i18n="labs">مختبرات</option>
+                        <option value="workshop" data-i18n="workshop">قاعة تدريب</option>
+                        <option value="workstation" data-i18n="workstations">محطات عمل</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label data-i18n="capacity">السعة</label>
+                    <select id="capacityFilter">
+                        <option value="all" data-i18n="all">الكل</option>
+                        <option value="1" data-i18n="cap1">شخص واحد</option>
+                        <option value="2" data-i18n="cap2">شخصان</option>
+                        <option value="4" data-i18n="cap4">4 أشخاص</option>
+                        <option value="6" data-i18n="cap6">6 أشخاص</option>
+                        <option value="8" data-i18n="cap8">8 أشخاص</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label data-i18n="location">الموقع</label>
+                    <select id="locationFilter">
+                        <option value="all" data-i18n="all">الكل</option>
+                        <option value="entrance" data-i18n="locEntrance">قريب من المدخل</option>
+                        <option value="lab" data-i18n="locLab">قريب من المختبر</option>
+                        <option value="workshop" data-i18n="locWorkshop">بجانب قاعة التدريب</option>
+                        <option value="center" data-i18n="locCenter">وسط المكتب</option>
+                        <option value="row-a" data-i18n="rowA">صف A</option>
+                        <option value="row-b" data-i18n="rowB">صف B</option>
+                        <option value="row-c" data-i18n="rowC">صف C</option>
+                        <option value="row-d" data-i18n="rowD">صف D</option>
+                        <option value="row-e" data-i18n="rowE">صف E</option>
+                        <option value="row-f" data-i18n="rowF">صف F</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="availableOnly">
+                        <span data-i18n="availableOnly">المتاحة فقط</span>
+                    </label>
+                </div>
+
+                <button id="resetFilters" class="reset-btn">
+                    <i class="fas fa-redo"></i> <span data-i18n="reset">إعادة تعيين</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="categories" id="categoriesContainer">
+                <!-- Categories will be rendered here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" data-i18n="bookSpace">حجز مساحة</h2>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="space-info" id="modalSpaceInfo">
+                    <!-- Space info will be inserted here -->
+                </div>
+
+                <div class="booking-form">
+                    <div class="form-group">
+                        <label data-i18n="date">التاريخ</label>
+                        <input type="date" id="bookingDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="startTime">وقت البداية</label>
+                        <select id="startTime">
+                            <option value="" data-i18n="chooseTime">اختر الوقت</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="durationLabel">المدة (ساعات)</label>
+                        <select id="duration">
+                            <option value="1" data-i18n="dur1">ساعة واحدة</option>
+                            <option value="2" data-i18n="dur2">ساعتان</option>
+                            <option value="3" data-i18n="dur3">3 ساعات</option>
+                            <option value="4" data-i18n="dur4">4 ساعات</option>
+                            <option value="8" data-i18n="dur8">يوم كامل</option>
+                        </select>
+                    </div>
+
+                    <div class="time-slots" id="timeSlots">
+                        <h4 data-i18n="availableTimes">الأوقات المتاحة:</h4>
+                        <div class="slots-grid" id="slotsGrid">
+                            <!-- Time slots will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancelBooking" data-i18n="cancel">إلغاء</button>
+                <button class="confirm-btn" id="confirmBooking" data-i18n="confirmBooking">تأكيد الحجز</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="toast" id="successToast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">تم الحجز بنجاح!</span>
+    </div>
+
+    <!-- My Bookings Modal -->
+    <div class="modal" id="myBookingsModal">
+        <div class="modal-content bookings-modal">
+            <div class="modal-header">
+                <h2 data-i18n="myBookings">حجوزاتي</h2>
+                <button class="close-btn" id="closeMyBookings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="bookings-list" id="bookingsList">
+                    <!-- Bookings will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Bookings Button -->
+    <button class="my-bookings-btn" id="showMyBookings">
+        <i class="fas fa-calendar-alt"></i>
+        <span data-i18n="myBookings">حجوزاتي</span>
+    </button>
+
+    <!-- Admin Panel Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content admin-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-crown"></i> <span data-i18n="adminPanelTitle">لوحة تحكم المسؤول</span></h2>
+                <button class="close-btn" id="closeAdminModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Stats Section -->
+                <div class="admin-stats" id="adminStats">
+                    <div class="stat-card">
+                        <i class="fas fa-calendar-check"></i>
+                        <div class="stat-info">
+                            <span class="stat-number" id="totalBookings">0</span>
+                            <span class="stat-label" data-i18n="totalBookings">إجمالي الحجوزات</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-info">
+                            <span class="stat-number" id="totalUsers">0</span>
+                            <span class="stat-label" data-i18n="totalUsers">المستخدمون</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-building"></i>
+                        <div class="stat-info">
+                            <span class="stat-number" id="totalSpaces">0</span>
+                            <span class="stat-label" data-i18n="totalSpaces">المساحات</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="admin-tabs">
+                    <button class="admin-tab active" data-tab="pending-bookings">
+                        <i class="fas fa-clock"></i> <span data-i18n="pendingBookings">الحجوزات المعلقة</span>
+                        <span class="pending-count" id="pendingCount">0</span>
+                    </button>
+                    <button class="admin-tab" data-tab="all-bookings">
+                        <i class="fas fa-list"></i> <span data-i18n="allBookings">جميع الحجوزات</span>
+                    </button>
+                    <button class="admin-tab" data-tab="manage-spaces">
+                        <i class="fas fa-cogs"></i> <span data-i18n="manageSpaces">إدارة المساحات</span>
+                    </button>
+                </div>
+
+                <!-- Pending Bookings Tab -->
+                <div class="admin-tab-content active" id="pending-bookings">
+                    <div class="pending-bookings-list" id="pendingBookingsList">
+                        <!-- Pending bookings will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- All Bookings Tab -->
+                <div class="admin-tab-content" id="all-bookings">
+                    <div class="bookings-list" id="adminBookingsList">
+                        <!-- All bookings will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Manage Spaces Tab -->
+                <div class="admin-tab-content" id="manage-spaces">
+                    <button class="add-space-btn" id="addSpaceBtn">
+                        <i class="fas fa-plus"></i> <span data-i18n="addSpace">إضافة مساحة جديدة</span>
+                    </button>
+                    <div class="spaces-management-list" id="spacesManagementList">
+                        <!-- Spaces management will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Space Modal -->
+    <div class="modal" id="spaceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="spaceModalTitle" data-i18n="addSpace">إضافة مساحة جديدة</h2>
+                <button class="close-btn" id="closeSpaceModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="spaceForm">
+                    <div class="form-group">
+                        <label data-i18n="spaceName">اسم المساحة</label>
+                        <input type="text" id="spaceName" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="spaceTypeLabel">النوع</label>
+                        <select id="spaceType" required>
+                            <option value="office" data-i18n="officeOpt">مكتب</option>
+                            <option value="meeting" data-i18n="meetingOpt">غرفة اجتماعات</option>
+                            <option value="lab" data-i18n="labOpt">مختبر</option>
+                            <option value="workshop" data-i18n="workshopOpt">قاعة تدريب</option>
+                            <option value="workstation" data-i18n="workstationOpt">محطة عمل</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="capacity">السعة</label>
+                        <input type="number" id="spaceCapacity" min="1" max="20" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="location">الموقع</label>
+                        <select id="spaceLocation" required>
+                            <option value="قريب من المدخل">قريب من المدخل</option>
+                            <option value="قريب من المختبر">قريب من المختبر</option>
+                            <option value="بجانب الورشة">بجانب الورشة</option>
+                            <option value="وسط المكتب">وسط المكتب</option>
+                            <option value="صف A">صف A</option>
+                            <option value="صف B">صف B</option>
+                            <option value="صف C">صف C</option>
+                            <option value="صف D">صف D</option>
+                            <option value="صف E">صف E</option>
+                            <option value="صف F">صف F</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="description">الوصف</label>
+                        <input type="text" id="spaceDescription">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="workingHours">وقت العمل</label>
+                        <input type="text" id="spaceAvailableTime" value="08:00 - 20:00">
+                    </div>
+                    <input type="hidden" id="spaceId">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancelSpace" data-i18n="cancel">إلغاء</button>
+                <button class="confirm-btn" id="saveSpace" data-i18n="save">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
